@@ -12,14 +12,19 @@ android {
         versionName "1.2"
     }
 
+    // A senha do keystore vem do ambiente (GitHub Actions secrets), nunca do
+    // codigo. Build local: export KEYSTORE_PASSWORD=... KEY_PASSWORD=...
+    def storePass = System.getenv('KEYSTORE_PASSWORD')
+    def keyPass = System.getenv('KEY_PASSWORD') ?: storePass
+
     signingConfigs {
-        if (file('release.p12').exists()) {
+        if (file('release.p12').exists() && storePass) {
             release {
                 storeFile file('release.p12')
                 storeType 'PKCS12'
-                storePassword 'zyvoPresi2026'
-                keyAlias 'zyvo'
-                keyPassword 'zyvoPresi2026'
+                storePassword storePass
+                keyAlias = System.getenv('KEY_ALIAS') ?: 'zyvo'
+                keyPassword keyPass
             }
         }
     }

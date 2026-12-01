@@ -25,18 +25,27 @@ jobs:
 
       - name: Build APK assinado
         run: gradle assembleRelease --no-daemon
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_ALIAS: zyvo
 
       - uses: actions/upload-artifact@v4
         with:
           name: app-release
           path: app/build/outputs/apk/release/app-release.apk
 
+      - name: Gerar checksum
+        run: sha256sum app/build/outputs/apk/release/app-release.apk > app-release.apk.sha256
+
       - name: Attach to release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0
-          name: Simulador Presidente do Brasil v1.1
-          body: "APK assinado (instala por cima das versoes anteriores). Baixe o arquivo abaixo e instale no celular."
-          files: app/build/outputs/apk/release/app-release.apk
+          tag_name: v1.2.1
+          name: Simulador Presidente do Brasil v1.2.1
+          body: "APK assinado com a keystore de producao (instala por cima das versoes anteriores). Confira o SHA-256 abaixo."
+          files: |
+            app/build/outputs/apk/release/app-release.apk
+            app-release.apk.sha256
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

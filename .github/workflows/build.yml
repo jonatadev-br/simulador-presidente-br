@@ -39,7 +39,7 @@ jobs:
         run: sha256sum app/build/outputs/apk/release/app-release.apk > app-release.apk.sha256
 
       - name: Attach to release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: v1.2.1
           name: Simulador Presidente do Brasil v1.2.1
